@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cartel QR · Smart Ticket</title>
+<style>
+  @page{size:letter portrait;margin:0}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#888;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .hoja{width:8.5in;height:11in;margin:20px auto;background:#0B0B0C;color:#fff;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:.55in .6in .45in}
+  .hoja:before{content:"";position:absolute;right:-2.2in;top:-2.2in;width:6in;height:6in;border-radius:50%;background:radial-gradient(circle,#ED0500 0%,rgba(237,5,0,.0) 70%);opacity:.55}
+  .hoja:after{content:"";position:absolute;left:-2in;bottom:-2.5in;width:6in;height:6in;border-radius:50%;background:radial-gradient(circle,#ED0500 0%,rgba(237,5,0,0) 70%);opacity:.35}
+  .z{position:relative;z-index:1;width:100%;display:flex;flex-direction:column;align-items:center;text-align:center}
+  .logos{display:flex;justify-content:space-between;align-items:center;width:100%}
+  .logos .st{height:.62in}
+  .logos .ampm{height:.42in}
+  .t1{margin:.38in 0 .05in;color:#ff4a44;font-weight:800;letter-spacing:.18em;text-transform:uppercase;font-size:17pt}
+  h1{margin:0;font-size:44pt;line-height:1.02;font-weight:900}
+  .ev{margin:.08in 0 0;font-size:15pt;opacity:.9}
+  .qrbox{margin:.3in 0 .18in;background:#fff;padding:.18in;border-radius:.22in;box-shadow:0 0 0 .08in #ED0500}
+  .qrbox #qr{width:3.5in;height:3.5in}
+  .qrbox svg{width:100%;height:100%;display:block}
+  .escanea{font-size:26pt;font-weight:900;margin:.04in 0 .2in}
+  .pasos{display:flex;gap:.2in;width:100%}
+  .paso{flex:1;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:.16in;padding:.15in .12in}
+  .paso b{display:inline-flex;align-items:center;justify-content:center;width:.42in;height:.42in;border-radius:50%;background:#ED0500;font-size:16pt;margin-bottom:.06in}
+  .paso div{font-size:12.5pt;line-height:1.25;font-weight:600}
+  .aviso{margin-top:.2in;background:#FFF4D6;color:#111;border-radius:.14in;padding:.13in .2in;font-size:12.5pt;font-weight:600;width:100%}
+  .url{margin-top:.14in;font-size:10pt;opacity:.65;word-break:break-all}
+  .barra{position:fixed;top:0;left:0;right:0;background:#111;color:#fff;padding:10px;text-align:center;font:14px system-ui;z-index:9}
+  .barra button{font:inherit;font-weight:700;padding:8px 16px;border-radius:8px;border:0;background:#ED0500;color:#fff;cursor:pointer;margin-left:8px}
+  @media print{body{background:#0B0B0C}.hoja{margin:0}.barra{display:none}}
+</style>
+</head>
+<body>
+<div class="barra">Cartel para imprimir (tamaño carta) <button onclick="window.print()">🖨 Imprimir</button></div>
+<div style="height:40px"></div>
+<div class="hoja"><div class="z">
+  <div class="logos"><img class="st" src="img/smartticket-logo.png" alt="Smart Ticket"><img class="ampm" src="img/ampm-blanco.png" alt="am:pm"></div>
+  <div class="t1" id="t1"></div>
+  <h1>¡Compra más rápido<br>tu boleto!</h1>
+  <p class="ev" id="ev"></p>
+  <div class="qrbox"><div id="qr"></div></div>
+  <div class="escanea">📱 Escanea con tu cámara</div>
+  <div class="pasos">
+    <div class="paso"><b>1</b><div>Escanea y llena tus datos en la fila</div></div>
+    <div class="paso"><b>2</b><div>Recibe tu número de 5 dígitos</div></div>
+    <div class="paso"><b>3</b><div>Díselo al cajero, paga y ¡listo!</div></div>
+  </div>
+  <div class="aviso">📩 Tu boleto llega a tu correo: escríbelo bien y verifica que tenga espacio.<br>🪪 Máximo 6 boletos por persona · DUI propio, no se aceptan DUI prestados.</div>
+  <div class="url" id="url"></div>
+</div></div>
+<script src="js/qrcode.js"></script>
+<script src="js/config.js"></script>
+<script>
+  var C = window.CONFIG;
+  document.getElementById("t1").textContent = C.EVENTO.titulo;
+  document.getElementById("ev").textContent = C.EVENTO.partido + " · " + C.EVENTO.fecha;
+  // El QR apunta al formulario publicado junto a este cartel
+  var url = location.href.split("#")[0].split("?")[0].replace(/cartel\.html$/, "");
+  document.getElementById("url").textContent = url;
+  Util.dibujarQR(document.getElementById("qr"), url, 10);
+</script>
+</body>
+</html>

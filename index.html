@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B0B0C">
+<title>Registro rápido · Smart Ticket</title>
+<link rel="icon" href="img/smartticket-logo.png">
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<header class="barra">
+  <img class="st" src="img/smartticket-logo.png" alt="Smart Ticket">
+  <img class="ampm" src="img/ampm-blanco.png" alt="am:pm">
+</header>
+<section class="hero">
+  <p class="t1" id="evTitulo"></p>
+  <h1 id="evPartido"></h1>
+  <p id="evFecha"></p>
+</section>
+
+<main class="contenedor">
+  <!-- =============== FORMULARIO =============== -->
+  <form id="form" novalidate autocomplete="on">
+    <div class="tarjeta">
+      <p style="margin:0 0 14px;font-size:15px;line-height:1.4">Llena tus datos <b>mientras haces la fila</b>. Al terminar te damos un <b>número</b>: díselo al cajero y listo.</p>
+
+      <div class="fila">
+        <div class="campo" id="c-nombre">
+          <label for="nombre">Nombre</label>
+          <input id="nombre" name="given-name" autocomplete="given-name" autocapitalize="words" enterkeyhint="next" required>
+          <div class="msg-error">Escribe tu nombre</div>
+        </div>
+        <div class="campo" id="c-apellido">
+          <label for="apellido">Apellido</label>
+          <input id="apellido" name="family-name" autocomplete="family-name" autocapitalize="words" enterkeyhint="next" required>
+          <div class="msg-error">Escribe tu apellido</div>
+        </div>
+      </div>
+
+      <div class="campo" id="c-doc">
+        <label>Documento de identidad</label>
+        <div class="seg" role="tablist">
+          <button type="button" class="activo" data-doc="DUI">DUI</button>
+          <button type="button" data-doc="Pasaporte">Pasaporte</button>
+        </div>
+        <input id="documento" inputmode="numeric" placeholder="00000000-0" maxlength="10" enterkeyhint="next" autocomplete="off">
+        <div class="msg-error" id="docError">DUI no válido. Revisa los 9 números.</div>
+      </div>
+
+      <div class="campo" id="c-tel">
+        <label for="telefono">Teléfono</label>
+        <div class="prefijo"><span>🇸🇻 +503</span>
+          <input id="telefono" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="7000-0000" maxlength="9" enterkeyhint="next">
+        </div>
+        <div class="msg-error">Debe tener 8 números y empezar con 2, 6 o 7</div>
+      </div>
+
+      <div class="campo" id="c-correo">
+        <label for="correo">Correo electrónico</label>
+        <div class="alerta-correo">
+          <b>📩 Aquí te llegará tu boleto digital</b>
+          Revisa que esté <b style="display:inline">bien escrito</b> y que tu correo tenga <b style="display:inline">espacio disponible</b>. Si está lleno o tiene un error, el boleto no te llega.
+        </div>
+        <input id="correo" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="tucorreo@gmail.com" enterkeyhint="done">
+        <div class="msg-error">Correo no válido</div>
+        <div class="sugerencia" id="sugerencia">¿Quisiste decir <button type="button" id="usarSug"></button>?</div>
+      </div>
+    </div>
+
+    <div class="tarjeta">
+      <div class="campo">
+        <label>Localidad que quieres</label>
+        <div class="chips" id="localidades"></div>
+      </div>
+      <div class="campo" style="margin-bottom:0">
+        <label>Cantidad de boletos <span style="font-weight:600;color:var(--gris2);font-size:13px">(máx. 6 por persona)</span></label>
+        <div class="contador">
+          <button type="button" id="menos" aria-label="Menos">−</button>
+          <output id="cantidad">1</output>
+          <button type="button" id="mas" aria-label="Más">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tarjeta">
+      <div style="font-weight:800;font-size:15px;margin-bottom:8px">Condiciones de compra</div>
+      <ul class="condiciones">
+        <li><b>Máximo 6 boletos por persona</b> (por DUI), sumando todas sus compras.</li>
+        <li><b>El DUI debe ser tuyo.</b> No se permite comprar con DUI prestados o de otra persona; el cajero puede pedírtelo.</li>
+        <li>El boleto digital se envía al correo que escribas.</li>
+      </ul>
+      <label class="check" id="c-confirma">
+        <input type="checkbox" id="confirma">
+        <span>Acepto las condiciones y confirmo que mi correo <b id="correoEco">—</b> está bien escrito y tiene espacio para recibir el boleto.</span>
+      </label>
+      <div class="msg-error" id="confError" style="margin-top:8px">Marca la casilla para continuar</div>
+    </div>
+
+    <button class="btn" type="submit" id="enviar">OBTENER MI NÚMERO</button>
+  </form>
+
+  <!-- =============== RESULTADO =============== -->
+  <section id="resultado" class="oculto">
+    <div id="bannerRes"></div>
+    <div class="tarjeta codigo-box">
+      <div class="lbl">Tu número</div>
+      <div class="num" id="numero">-----</div>
+      <div class="instr">Dile este número al cajero 👆</div>
+      <div class="qr" id="qr"></div>
+      <div style="font-size:12.5px;color:var(--gris2);margin-top:8px">El cajero también puede escanear este código</div>
+    </div>
+    <div class="tarjeta">
+      <table class="resumen" id="resumen"></table>
+      <p style="font-size:13px;color:var(--gris2);margin:10px 0 0">Ten tu DUI a mano. Tu boleto llegará al correo indicado después de pagar.</p>
+    </div>
+    <button class="btn sec" id="nuevo" type="button">Registrar a otra persona</button>
+  </section>
+</main>
+<div class="pie">Punto de venta autorizado · Smart Ticket en tiendas am:pm<br>Tus datos se usan solo para emitir tu boleto.</div>
+
+<script src="js/qrcode.js"></script>
+<script src="js/config.js"></script>
+<script>
+(function(){
+  var C = window.CONFIG, U = window.Util, $ = function(id){return document.getElementById(id);};
+  $("evTitulo").textContent = C.EVENTO.titulo;
+  $("evPartido").textContent = C.EVENTO.partido;
+  $("evFecha").textContent = C.EVENTO.fecha + " · " + C.EVENTO.lugar;
+
+  var tipoDoc = "DUI", localidad = "", cantidad = 1;
+
+  // --- localidades
+  C.LOCALIDADES.forEach(function(l){
+    var b = document.createElement("button"); b.type = "button"; b.textContent = l;
+    b.onclick = function(){ localidad = (localidad === l ? "" : l);
+      [].forEach.call($("localidades").children, function(x){ x.classList.toggle("activo", x.textContent === localidad); }); };
+    $("localidades").appendChild(b);
+  });
+  $("menos").onclick = function(){ cantidad = Math.max(1, cantidad - 1); $("cantidad").textContent = cantidad; };
+  $("mas").onclick = function(){ cantidad = Math.min(C.MAX_BOLETOS, cantidad + 1); $("cantidad").textContent = cantidad; };
+
+  // --- tipo de documento
+  [].forEach.call(document.querySelectorAll(".seg button"), function(b){
+    b.onclick = function(){
+      tipoDoc = b.dataset.doc;
+      [].forEach.call(document.querySelectorAll(".seg button"), function(x){ x.classList.toggle("activo", x === b); });
+      var d = $("documento"); d.value = "";
+      if (tipoDoc === "DUI") { d.inputMode = "numeric"; d.placeholder = "00000000-0"; d.maxLength = 10; }
+      else { d.inputMode = "text"; d.placeholder = "Número de pasaporte"; d.maxLength = 20; }
+      marcar("c-doc", null); d.focus();
+    };
+  });
+
+  function marcar(id, ok){
+    var c = $(id), i = c.querySelector("input");
+    c.classList.toggle("mal", ok === false);
+    if (i) { i.classList.toggle("error", ok === false); i.classList.toggle("bien", ok === true); }
+  }
+
+  // --- formatos automáticos
+  $("documento").addEventListener("input", function(){
+    if (tipoDoc === "DUI") {
+      this.value = U.formatoDui(this.value);
+      var n = this.value.replace(/\D/g,"").length;
+      if (n === 9) { var ok = U.duiValido(this.value); marcar("c-doc", ok); if (ok) $("telefono").focus(); }
+      else marcar("c-doc", null);
+    } else { this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); marcar("c-doc", null); }
+  });
+  $("telefono").addEventListener("input", function(){
+    this.value = U.formatoTel(this.value);
+    if (this.value.replace(/\D/g,"").length === 8) { var ok = U.telValido(this.value); marcar("c-tel", ok); if (ok) $("correo").focus(); }
+    else marcar("c-tel", null);
+  });
+  function revisarCorreo(final){
+    var el = $("correo"); el.value = el.value.replace(/\s/g, "").toLowerCase();
+    $("correoEco").textContent = el.value || "—";
+    var sug = U.correoValido(el.value) || el.value.indexOf("@") > 0 ? U.sugerirCorreo(el.value) : null;
+    $("sugerencia").style.display = sug ? "block" : "none";
+    if (sug) $("usarSug").textContent = sug;
+    if (final) marcar("c-correo", U.correoValido(el.value));
+    else if (U.correoValido(el.value)) marcar("c-correo", true);
+  }
+  $("correo").addEventListener("input", function(){ revisarCorreo(false); });
+  $("correo").addEventListener("blur", function(){ if (this.value) revisarCorreo(true); });
+  $("usarSug").onclick = function(){ $("correo").value = this.textContent; revisarCorreo(true); };
+  ["nombre","apellido"].forEach(function(id){
+    $(id).addEventListener("input", function(){ if (this.value.trim()) marcar("c-" + id, null); });
+    $(id).addEventListener("keydown", function(e){ if (e.key === "Enter") { e.preventDefault(); $(id === "nombre" ? "apellido" : "documento").focus(); } });
+  });
+  $("confirma").addEventListener("change", function(){ $("confError").style.display = "none"; });
+
+  function limpio(s){ return String(s).trim().replace(/\s+/g, " "); }
+  function codigoLocal(){ return String(Math.floor(10000 + Math.random() * 90000)); }
+
+  // --- enviar
+  $("form").addEventListener("submit", function(e){
+    e.preventDefault();
+    var r = {
+      nombre: limpio($("nombre").value), apellido: limpio($("apellido").value),
+      tipoDoc: tipoDoc, documento: tipoDoc === "DUI" ? U.formatoDui($("documento").value) : $("documento").value.trim(),
+      telefono: $("telefono").value.replace(/\D/g, ""), correo: $("correo").value.trim().toLowerCase(),
+      localidad: localidad, cantidad: cantidad
+    };
+    var errores = [];
+    if (!r.nombre) { marcar("c-nombre", false); errores.push("c-nombre"); }
+    if (!r.apellido) { marcar("c-apellido", false); errores.push("c-apellido"); }
+    var docOk = tipoDoc === "DUI" ? U.duiValido(r.documento) : r.documento.length >= 5;
+    if (!docOk) { $("docError").textContent = tipoDoc === "DUI" ? "DUI no válido. Revisa los 9 números." : "Pasaporte no válido"; marcar("c-doc", false); errores.push("c-doc"); }
+    if (!U.telValido(r.telefono)) { marcar("c-tel", false); errores.push("c-tel"); }
+    if (!U.correoValido(r.correo)) { marcar("c-correo", false); errores.push("c-correo"); }
+    if (errores.length) { $(errores[0]).scrollIntoView({behavior:"smooth", block:"center"}); return; }
+    if (!$("confirma").checked) { $("confError").style.display = "block"; $("c-confirma").scrollIntoView({behavior:"smooth", block:"center"}); return; }
+
+    var btn = $("enviar"); btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>Generando tu número…';
+    r.codigo = codigoLocal();
+    U.api({ accion: "registrar", registro: r }).then(function(res){
+      if (res && res.ok) { r.codigo = res.codigo; r.enLinea = true; mostrar(r); return; }
+      if (res && res.error === "LIMITE") {
+        alertaLimite(res.mensaje || "Este DUI ya alcanzó el máximo de 6 boletos.");
+        return;
+      }
+      throw new Error(res && res.error || "Error");
+    }).catch(function(){
+      r.enLinea = false; mostrar(r);
+    }).finally(function(){ btn.disabled = false; btn.textContent = "OBTENER MI NÚMERO"; });
+  });
+
+  function alertaLimite(msg){
+    $("docError").textContent = msg; marcar("c-doc", false);
+    $("c-doc").scrollIntoView({behavior:"smooth", block:"center"});
+  }
+  function fila(k, v){ return "<tr><td>" + k + "</td><td>" + String(v).replace(/[<>&]/g, function(c){return {"<":"&lt;",">":"&gt;","&":"&amp;"}[c];}) + "</td></tr>"; }
+  function mostrar(r){
+    try { localStorage.setItem("st_registro", JSON.stringify(r)); } catch(e){}
+    $("form").classList.add("oculto"); $("resultado").classList.remove("oculto");
+    $("numero").textContent = r.codigo;
+    $("bannerRes").innerHTML = r.enLinea
+      ? '<div class="banner ok">✅ ¡Listo! Tus datos ya le aparecen al cajero.</div>'
+      : '<div class="banner warn">⚠️ Sin conexión: <b>muéstrale este código QR al cajero</b> para que lo escanee.</div>';
+    U.dibujarQR($("qr"), U.armarQR(r), 6);
+    $("resumen").innerHTML = fila("Nombre", r.nombre + " " + r.apellido) + fila(r.tipoDoc, r.documento) +
+      fila("Teléfono", "+503 " + U.formatoTel(r.telefono)) + fila("Correo", r.correo) +
+      (r.localidad ? fila("Localidad", r.localidad) : "") + fila("Boletos", r.cantidad);
+    window.scrollTo(0, 0);
+  }
+  $("nuevo").onclick = function(){
+    try { localStorage.removeItem("st_registro"); } catch(e){}
+    $("form").reset(); tipoDoc = "DUI"; localidad = ""; cantidad = 1; $("cantidad").textContent = 1;
+    [].forEach.call(document.querySelectorAll(".activo"), function(x){ x.classList.remove("activo"); });
+    document.querySelector('.seg button[data-doc="DUI"]').classList.add("activo");
+    [].forEach.call(document.querySelectorAll(".bien,.error"), function(x){ x.classList.remove("bien","error"); });
+    [].forEach.call(document.querySelectorAll(".mal"), function(x){ x.classList.remove("mal"); });
+    $("sugerencia").style.display = "none"; $("correoEco").textContent = "—";
+    $("resultado").classList.add("oculto"); $("form").classList.remove("oculto"); window.scrollTo(0, 0); $("nombre").focus();
+  };
+  // Si recarga la página, vuelve a mostrar su número
+  try { var prev = JSON.parse(localStorage.getItem("st_registro") || "null"); if (prev && prev.codigo) mostrar(prev); } catch(e){}
+})();
+</script>
+</body>
+</html>

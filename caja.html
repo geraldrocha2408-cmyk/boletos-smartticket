@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Caja · Smart Ticket</title>
+<link rel="icon" href="img/smartticket-logo.png">
+<link rel="stylesheet" href="css/estilos.css">
+<style>
+  body{background:#EDEDF0}
+  .contenedor{max-width:760px}
+  .buscador{display:flex;gap:10px;align-items:stretch}
+  .buscador input{font-size:44px;font-weight:900;letter-spacing:.2em;text-align:center;padding:10px;font-variant-numeric:tabular-nums}
+  .buscador .btn{width:auto;padding:0 20px;font-size:15px;white-space:nowrap}
+  .estado{font-size:14px;color:var(--gris2);margin-top:8px;min-height:20px}
+  .datos{width:100%;border-collapse:separate;border-spacing:0 8px}
+  .datos td{background:#fafafb;padding:12px 14px;font-size:20px;vertical-align:middle}
+  .datos td:first-child{border-radius:10px 0 0 10px;font-size:13px;font-weight:700;color:var(--gris2);text-transform:uppercase;letter-spacing:.05em;width:170px}
+  .datos td.val{font-weight:800;word-break:break-all;cursor:pointer}
+  .datos td.val:hover{background:#fff1f0}
+  .datos td:last-child{border-radius:0 10px 10px 0;width:110px;text-align:right}
+  .copiar{border:1.5px solid var(--borde);background:#fff;border-radius:9px;padding:9px 12px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+  .copiar.hecho{background:var(--ok);border-color:var(--ok);color:#fff}
+  .extra{display:flex;gap:10px;margin-top:4px}
+  .extra div{flex:1;background:#111;color:#fff;border-radius:12px;padding:12px 14px}
+  .extra small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.7}
+  .extra b{font-size:22px}
+  .cab{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+  .cab .cod{font-size:28px;font-weight:900;letter-spacing:.1em}
+  .tag{display:inline-block;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:800}
+  .tag.pend{background:#fff1f0;color:var(--rojo-osc)}
+  .tag.at{background:#e8f8ef;color:#0b6b37}
+  .acciones{display:flex;gap:10px;margin-top:12px}
+  .acciones .btn{font-size:16px;padding:15px}
+  video{width:100%;max-height:360px;border-radius:12px;background:#000}
+  .recientes button{display:inline-block;margin:0 6px 6px 0;border:1.5px solid var(--borde);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-weight:700;cursor:pointer}
+  .login{max-width:380px;margin:40px auto}
+  kbd{background:#eee;border-radius:4px;padding:1px 6px;font-size:12px;border:1px solid #ccc}
+</style>
+</head>
+<body>
+<header class="barra">
+  <img class="st" src="img/smartticket-logo.png" alt="Smart Ticket">
+  <span class="etq">Caja · Registro rápido</span>
+  <span><button class="copiar" id="salir" style="padding:6px 10px" title="Cerrar sesión">Salir</button></span>
+</header>
+
+<!-- =============== LOGIN =============== -->
+<main class="contenedor oculto" id="vLogin">
+  <div class="tarjeta login">
+    <h2 style="margin:0 0 6px">Acceso de cajero</h2>
+    <p style="margin:0 0 14px;color:var(--gris2);font-size:14px">Ingresa el PIN de caja para ver los datos de los clientes.</p>
+    <div class="campo"><label for="caja">Nombre de la caja</label><input id="caja" placeholder="Ej. Caja 1 Tuscania"></div>
+    <div class="campo" id="c-pin"><label for="pin">PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="off">
+      <div class="msg-error" id="pinError">PIN incorrecto</div></div>
+    <button class="btn" id="entrar">Entrar</button>
+    <p id="sinApi" class="oculto" style="font-size:13px;color:var(--rojo-osc);margin-top:12px">⚠️ Falta configurar la base de datos (API_URL en js/config.js). Por ahora solo funciona escaneando el QR del cliente.</p>
+    <button class="btn sec oculto" id="soloQR" style="margin-top:10px">Usar solo escáner QR</button>
+  </div>
+</main>
+
+<!-- =============== CAJA =============== -->
+<main class="contenedor oculto" id="vCaja">
+  <div class="tarjeta">
+    <label for="codigo" style="font-weight:800;font-size:14px;display:block;margin-bottom:8px">NÚMERO DEL CLIENTE</label>
+    <div class="buscador">
+      <input id="codigo" inputmode="numeric" autocomplete="off" placeholder="00000" maxlength="200">
+      <button class="btn neg" id="btnScan" title="Escanear QR con la cámara">📷 Escanear QR</button>
+    </div>
+    <div class="estado" id="estado">Escribe los 5 números y los datos aparecen solos. También puedes usar un lector de QR.</div>
+    <div id="camara" class="oculto" style="margin-top:12px">
+      <video id="video" playsinline muted></video>
+      <button class="btn sec" id="cerrarCam" style="margin-top:8px">Cerrar cámara</button>
+    </div>
+  </div>
+
+  <div class="tarjeta oculto" id="ficha">
+    <div class="cab"><span class="cod" id="fCodigo"></span><span id="fEstado"></span></div>
+    <div id="fAviso"></div>
+    <table class="datos" id="fDatos"></table>
+    <div class="extra" id="fExtra"></div>
+    <div class="acciones">
+      <button class="btn" id="atender">✔ Atendido · siguiente cliente</button>
+    </div>
+    <div class="banner warn" style="margin:12px 0 0;font-size:15px">💳 <b>Pago con tarjeta:</b> pasa la tarjeta en el <b>POS de Smart Ticket</b> (no en el POS de la tienda).</div>
+    <div style="font-size:13px;margin-top:10px;font-weight:600">🪪 Pide el DUI físico y confirma que el nombre coincide (no se aceptan DUI prestados). Máx. 6 boletos por persona.</div>
+    <div style="font-size:12.5px;color:var(--gris2);margin-top:6px">Clic sobre un dato = copiar. <kbd>Enter</kbd> en el número = marcar atendido.</div>
+  </div>
+
+  <div class="tarjeta recientes oculto" id="recientesBox">
+    <div style="font-size:13px;font-weight:700;color:var(--gris2);margin-bottom:8px">BUSCADOS RECIENTEMENTE (esta caja)</div>
+    <div id="recientes"></div>
+  </div>
+</main>
+
+<script src="js/config.js"></script>
+<script src="js/jsQR.js"></script>
+<script>
+(function(){
+  var C = window.CONFIG, U = window.Util, $ = function(id){return document.getElementById(id);};
+  var pin = localStorage.getItem("st_pin") || "", caja = localStorage.getItem("st_caja") || "";
+  var soloQR = false, actual = null, recientes = [];
+
+  function vista(v){ $("vLogin").classList.toggle("oculto", v !== "login"); $("vCaja").classList.toggle("oculto", v !== "caja"); if (v === "caja") $("codigo").focus(); }
+  if (!C.API_URL) { $("sinApi").classList.remove("oculto"); $("soloQR").classList.remove("oculto"); }
+  $("caja").value = caja;
+  vista(pin && C.API_URL ? "caja" : "login");
+  if (!pin || !C.API_URL) setTimeout(function(){ (caja ? $("pin") : $("caja")).focus(); }, 50);
+
+  $("pin").addEventListener("keydown", function(e){ if (e.key === "Enter") $("entrar").click(); });
+  $("entrar").onclick = function(){
+    var p = $("pin").value.trim(); caja = $("caja").value.trim() || "Caja";
+    if (!C.API_URL) { $("sinApi").classList.remove("oculto"); return; }
+    var b = this; b.disabled = true; b.textContent = "Verificando…";
+    U.api({ accion: "ping", pin: p }).then(function(r){
+      if (r && r.ok) { pin = p; localStorage.setItem("st_pin", p); localStorage.setItem("st_caja", caja); vista("caja"); }
+      else { $("c-pin").classList.add("mal"); $("pinError").textContent = "PIN incorrecto"; }
+    }).catch(function(){ $("c-pin").classList.add("mal"); $("pinError").textContent = "Sin conexión con la base de datos"; })
+      .finally(function(){ b.disabled = false; b.textContent = "Entrar"; });
+  };
+  $("soloQR").onclick = function(){ soloQR = true; vista("caja"); $("estado").textContent = "Modo solo QR: escanea el código del teléfono del cliente."; };
+  $("salir").onclick = function(){ localStorage.removeItem("st_pin"); pin = ""; $("pin").value = ""; vista("login"); };
+
+  // ------- búsqueda
+  var input = $("codigo"), ultimo = "";
+  input.addEventListener("input", function(){
+    var v = input.value;
+    if (/^s/i.test(v)) return;                 // lector QR USB (texto "ST1|..."): esperamos el Enter
+    var d = v.replace(/\D/g, "");
+    if (d !== v) input.value = d;
+    if (d.length === 5 && d !== ultimo) buscar(d);
+    if (d.length < 5) ultimo = "";
+  });
+  input.addEventListener("keydown", function(e){
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    var v = input.value.trim();
+    if (/^st1\|/i.test(v)) { var r = U.leerQR("ST1" + v.slice(3)); input.value = r ? r.codigo : ""; if (r) desdeQR(r); return; }
+    if (actual && v === actual.codigo) $("atender").click();
+    else if (v.length >= 4) buscar(v);
+  });
+
+  function estado(t, color){ $("estado").textContent = t; $("estado").style.color = color || ""; }
+
+  function buscar(cod){
+    ultimo = cod;
+    if (soloQR || !C.API_URL) { estado("Sin base de datos: escanea el QR del cliente.", "var(--rojo)"); return; }
+    estado("Buscando " + cod + "…");
+    U.api({ accion: "buscar", pin: pin, codigo: cod }).then(function(r){
+      if (input.value.replace(/\D/g,"") !== cod) return; // ya escribió otro
+      if (r && r.ok) { estado("✔ Encontrado", "var(--ok)"); mostrar(r.registro, false); }
+      else if (r && r.error === "PIN") { estado("Tu PIN cambió. Vuelve a entrar.", "var(--rojo)"); $("salir").click(); }
+      else { estado("✖ No existe el número " + cod + ". Pídele que lo repita o que te muestre su QR.", "var(--rojo)"); ocultarFicha(); }
+    }).catch(function(){ estado("Sin conexión. Pídele al cliente su QR y escanéalo.", "var(--rojo)"); });
+  }
+  function desdeQR(r){ estado("✔ Datos leídos del QR", "var(--ok)"); mostrar(r, true); }
+
+  function esc(s){ return String(s == null ? "" : s).replace(/[<>&"]/g, function(c){ return {"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c]; }); }
+  function ocultarFicha(){ $("ficha").classList.add("oculto"); actual = null; }
+
+  function mostrar(r, delQR){
+    actual = r;
+    $("fCodigo").textContent = "#" + r.codigo;
+    var at = r.estado === "Atendido";
+    $("fEstado").innerHTML = delQR ? '<span class="tag pend">Leído del QR</span>' : (at ? '<span class="tag at">ATENDIDO</span>' : '<span class="tag pend">PENDIENTE</span>');
+    $("fAviso").innerHTML = at ? '<div class="banner warn">⚠️ Este número ya fue atendido' + (r.atendidoPor ? " por <b>" + esc(r.atendidoPor) + "</b>" : "") + (r.horaAtencion ? " a las <b>" + esc(r.horaAtencion) + "</b>" : "") + '. Verifica que no sea una compra repetida.</div>' : "";
+    if (r.otrosCodigos && r.otrosCodigos.length) {
+      var tot = Number(r.totalDocumento || 0);
+      $("fAviso").innerHTML += '<div class="banner ' + (tot > C.MAX_BOLETOS ? 'warn" style="background:#fff1f0;border-color:var(--rojo)' : 'warn') + '">' +
+        (tot > C.MAX_BOLETOS ? "⛔ " : "ℹ️ ") + 'Este ' + esc(r.tipoDoc || "DUI") + ' tiene otros registros (#' + r.otrosCodigos.map(esc).join(", #") + '). Total: <b>' + tot + ' boletos</b> de máximo ' + C.MAX_BOLETOS + '.</div>';
+    }
+    if (Number(r.cantidad) > C.MAX_BOLETOS) $("fAviso").innerHTML += '<div class="banner warn">⛔ Pide más de ' + C.MAX_BOLETOS + ' boletos. No se permite.</div>';
+    // Mismo orden que la pantalla de venta de Smart Ticket
+    var filas = [
+      ["Teléfono (+503)", r.telefono],
+      ["Nombre", r.nombre],
+      ["Apellido", r.apellido],
+      ["Correo electrónico", r.correo],
+      [(r.tipoDoc || "DUI"), r.documento]
+    ];
+    $("fDatos").innerHTML = filas.map(function(f, i){
+      return '<tr><td>' + esc(f[0]) + '</td><td class="val" data-i="' + i + '">' + esc(f[1]) + '</td><td><button class="copiar" data-i="' + i + '">Copiar</button></td></tr>';
+    }).join("");
+    [].forEach.call($("fDatos").querySelectorAll("[data-i]"), function(el){
+      el.onclick = function(){ copiar(filas[el.dataset.i][1], $("fDatos").querySelector('button[data-i="' + el.dataset.i + '"]')); };
+    });
+    $("fExtra").innerHTML = '<div><small>Localidad</small><b>' + esc(r.localidad || "No indicó") + '</b></div><div><small>Boletos</small><b>' + esc(r.cantidad || 1) + '</b></div>';
+    $("atender").classList.toggle("oculto", !!delQR && (soloQR || !C.API_URL));
+    $("ficha").classList.remove("oculto");
+    if (recientes.indexOf(r.codigo) < 0) { recientes.unshift(r.codigo); recientes = recientes.slice(0, 12); pintarRecientes(); }
+  }
+  function pintarRecientes(){
+    $("recientesBox").classList.toggle("oculto", !recientes.length);
+    $("recientes").innerHTML = recientes.map(function(c){ return '<button data-c="' + esc(c) + '">' + esc(c) + '</button>'; }).join("");
+    [].forEach.call($("recientes").children, function(b){ b.onclick = function(){ input.value = b.dataset.c; buscar(b.dataset.c); input.focus(); }; });
+  }
+  function copiar(txt, btn){
+    var ok = function(){ if (!btn) return; btn.textContent = "✔ Copiado"; btn.classList.add("hecho"); setTimeout(function(){ btn.textContent = "Copiar"; btn.classList.remove("hecho"); }, 1400); };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(String(txt)).then(ok, function(){ viejo(txt); ok(); });
+    else { viejo(txt); ok(); }
+  }
+  function viejo(txt){ var t = document.createElement("textarea"); t.value = txt; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); } catch(e){} t.remove(); }
+
+  $("atender").onclick = function(){
+    if (!actual) return;
+    var cod = actual.codigo, reg = actual;
+    var siguiente = function(){ ocultarFicha(); input.value = ""; ultimo = ""; input.focus(); };
+    if (soloQR || !C.API_URL) { estado("Listo. Siguiente cliente."); siguiente(); return; }
+    estado("Marcando #" + cod + " como atendido…");
+    U.api({ accion: "atender", pin: pin, codigo: cod, caja: caja, registro: reg }).then(function(r){
+      estado(r && r.ok ? "✔ #" + cod + " atendido. Siguiente cliente." : "No se pudo marcar #" + cod + " (" + (r && r.error || "error") + ")", r && r.ok ? "var(--ok)" : "var(--rojo)");
+    }).catch(function(){ estado("Sin conexión: #" + cod + " no se marcó como atendido.", "var(--rojo)"); });
+    siguiente();
+  };
+
+  // ------- cámara + jsQR
+  var stream = null, corriendo = false, canvas = document.createElement("canvas"), ctx = canvas.getContext("2d", { willReadFrequently: true });
+  $("btnScan").onclick = function(){
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { estado("Este equipo no tiene cámara disponible. Usa el número.", "var(--rojo)"); return; }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } }).then(function(s){
+      stream = s; var v = $("video"); v.srcObject = s; v.play(); $("camara").classList.remove("oculto"); corriendo = true; requestAnimationFrame(leer);
+    }).catch(function(){ estado("No se pudo abrir la cámara (permiso denegado o no hay cámara).", "var(--rojo)"); });
+  };
+  function cerrarCam(){ corriendo = false; if (stream) stream.getTracks().forEach(function(t){ t.stop(); }); stream = null; $("camara").classList.add("oculto"); input.focus(); }
+  $("cerrarCam").onclick = cerrarCam;
+  function leer(){
+    if (!corriendo) return;
+    var v = $("video");
+    if (v.readyState === v.HAVE_ENOUGH_DATA) {
+      canvas.width = v.videoWidth; canvas.height = v.videoHeight; ctx.drawImage(v, 0, 0);
+      var img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      var q = jsQR(img.data, img.width, img.height, { inversionAttempts: "dontInvert" });
+      if (q && q.data) {
+        var r = U.leerQR(q.data);
+        if (r) { cerrarCam(); input.value = r.codigo; ultimo = r.codigo;
+          // Con base de datos: buscamos para ver si ya fue atendido; sin ella, usamos el QR
+          if (!soloQR && C.API_URL) { desdeQR(r); buscarSilencioso(r); } else desdeQR(r);
+          return; }
+      }
+    }
+    requestAnimationFrame(leer);
+  }
+  function buscarSilencioso(r){
+    U.api({ accion: "buscar", pin: pin, codigo: r.codigo }).then(function(res){
+      if (res && res.ok && actual && actual.codigo === r.codigo) { mostrar(res.registro, false); estado("✔ Encontrado", "var(--ok)"); }
+    }).catch(function(){});
+  }
+})();
+</script>
+</body>
+</html>
