@@ -8,7 +8,7 @@
 <link rel="icon" href="img/ampm-color.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/estilos.css">
+<link rel="stylesheet" href="css/estilos.css?v=3">
 <style>
   body{background:#EDEDF0}
   .contenedor{max-width:760px}
@@ -45,7 +45,7 @@
 <header class="barra">
   <span style="display:flex;align-items:center;gap:16px"><img class="ampm" src="img/ampm-blanco.png" alt="am:pm" style="height:44px"><img class="st" src="img/smartticket-logo.png" alt="Smart Ticket" style="height:15px;opacity:.9"></span>
   <span class="etq">Caja · Registro rápido</span>
-  <span><button class="copiar" id="salir" style="padding:6px 10px" title="Cerrar sesión">Salir</button></span>
+  <span style="width:60px"></span>
 </header>
 
 <!-- =============== LOGIN =============== -->
@@ -67,13 +67,8 @@
     <label for="codigo" style="font-weight:800;font-size:14px;display:block;margin-bottom:8px">NÚMERO DEL CLIENTE</label>
     <div class="buscador">
       <input id="codigo" inputmode="numeric" autocomplete="off" placeholder="00000" maxlength="200">
-      <button class="btn neg" id="btnScan" title="Escanear QR con la cámara">📷 Escanear QR</button>
     </div>
-    <div class="estado" id="estado">Escribe los 5 números y los datos aparecen solos. También puedes usar un lector de QR.</div>
-    <div id="camara" class="oculto" style="margin-top:12px">
-      <video id="video" playsinline muted></video>
-      <button class="btn sec" id="cerrarCam" style="margin-top:8px">Cerrar cámara</button>
-    </div>
+    <div class="estado" id="estado">Escribe los 5 números y los datos aparecen solos.</div>
   </div>
 
   <div class="tarjeta oculto" id="ficha">
@@ -95,12 +90,14 @@
   </div>
 </main>
 
-<script src="js/config.js"></script>
-<script src="js/jsQR.js"></script>
+<script src="js/config.js?v=3"></script>
 <script>
 (function(){
   var C = window.CONFIG, U = window.Util, $ = function(id){return document.getElementById(id);};
-  var pin = localStorage.getItem("st_pin") || "", caja = localStorage.getItem("st_caja") || "";
+  var pin = localStorage.getItem("st_pin") || "", caja = "";
+  // Enlace de caja con la clave: caja.html#1234 entra directo (el # no se envía a ningún servidor)
+  var clave = (location.hash || "").replace(/\D/g, "");
+  if (clave) { pin = clave; localStorage.setItem("st_pin", clave); history.replaceState(null, "", location.pathname); }
   var soloQR = false, actual = null, recientes = [];
 
   function vista(v){ $("vLogin").classList.toggle("oculto", v !== "login"); $("vCaja").classList.toggle("oculto", v !== "caja"); if (v === "caja") $("codigo").focus(); }
@@ -121,7 +118,7 @@
       .finally(function(){ b.disabled = false; b.textContent = "Entrar"; });
   };
   $("soloQR").onclick = function(){ soloQR = true; vista("caja"); $("estado").textContent = "Modo solo QR: escanea el código del teléfono del cliente."; };
-  $("salir").onclick = function(){ localStorage.removeItem("st_pin"); pin = ""; $("pin").value = ""; vista("login"); };
+  function salir(){ localStorage.removeItem("st_pin"); pin = ""; $("pin").value = ""; vista("login"); };
 
   // ------- búsqueda
   var input = $("codigo"), ultimo = "";
@@ -151,7 +148,7 @@
     U.api({ accion: "buscar", pin: pin, codigo: cod }).then(function(r){
       if (input.value.replace(/\D/g,"") !== cod) return; // ya escribió otro
       if (r && r.ok) { estado("✔ Encontrado", "var(--ok)"); mostrar(r.registro, false); }
-      else if (r && r.error === "PIN") { estado("Tu PIN cambió. Vuelve a entrar.", "var(--rojo)"); $("salir").click(); }
+      else if (r && r.error === "PIN") { estado("Tu PIN cambió. Vuelve a entrar.", "var(--rojo)"); salir(); }
       else { estado("✖ No existe el número " + cod + ". Pídele que lo repita o que te muestre su QR.", "var(--rojo)"); ocultarFicha(); }
     }).catch(function(){ estado("Sin conexión. Pídele al cliente su QR y escanéalo.", "var(--rojo)"); });
   }
@@ -215,38 +212,6 @@
     siguiente();
   };
 
-  // ------- cámara + jsQR
-  var stream = null, corriendo = false, canvas = document.createElement("canvas"), ctx = canvas.getContext("2d", { willReadFrequently: true });
-  $("btnScan").onclick = function(){
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { estado("Este equipo no tiene cámara disponible. Usa el número.", "var(--rojo)"); return; }
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } }).then(function(s){
-      stream = s; var v = $("video"); v.srcObject = s; v.play(); $("camara").classList.remove("oculto"); corriendo = true; requestAnimationFrame(leer);
-    }).catch(function(){ estado("No se pudo abrir la cámara (permiso denegado o no hay cámara).", "var(--rojo)"); });
-  };
-  function cerrarCam(){ corriendo = false; if (stream) stream.getTracks().forEach(function(t){ t.stop(); }); stream = null; $("camara").classList.add("oculto"); input.focus(); }
-  $("cerrarCam").onclick = cerrarCam;
-  function leer(){
-    if (!corriendo) return;
-    var v = $("video");
-    if (v.readyState === v.HAVE_ENOUGH_DATA) {
-      canvas.width = v.videoWidth; canvas.height = v.videoHeight; ctx.drawImage(v, 0, 0);
-      var img = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      var q = jsQR(img.data, img.width, img.height, { inversionAttempts: "dontInvert" });
-      if (q && q.data) {
-        var r = U.leerQR(q.data);
-        if (r) { cerrarCam(); input.value = r.codigo; ultimo = r.codigo;
-          // Con base de datos: buscamos para ver si ya fue atendido; sin ella, usamos el QR
-          if (!soloQR && C.API_URL) { desdeQR(r); buscarSilencioso(r); } else desdeQR(r);
-          return; }
-      }
-    }
-    requestAnimationFrame(leer);
-  }
-  function buscarSilencioso(r){
-    U.api({ accion: "buscar", pin: pin, codigo: r.codigo }).then(function(res){
-      if (res && res.ok && actual && actual.codigo === r.codigo) { mostrar(res.registro, false); estado("✔ Encontrado", "var(--ok)"); }
-    }).catch(function(){});
-  }
 })();
 </script>
 </body>

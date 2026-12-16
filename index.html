@@ -8,7 +8,7 @@
 <link rel="icon" href="img/ampm-color.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/estilos.css">
+<link rel="stylesheet" href="css/estilos.css?v=3">
 </head>
 <body>
 <header class="barra">
@@ -109,8 +109,6 @@
       <div class="lbl">Tu número</div>
       <div class="num" id="numero">-----</div>
       <div class="instr">Dile este número al cajero 👆</div>
-      <div class="qr" id="qr"></div>
-      <div style="font-size:12.5px;color:var(--gris2);margin-top:8px">El cajero también puede escanear este código</div>
     </div>
     <div class="tarjeta">
       <table class="resumen" id="resumen"></table>
@@ -122,7 +120,7 @@
 <div class="pie">Punto de venta autorizado · Smart Ticket en tiendas am:pm<br>Tus datos se usan solo para emitir tu boleto.</div>
 
 <script src="js/qrcode.js"></script>
-<script src="js/config.js"></script>
+<script src="js/config.js?v=3"></script>
 <script>
 (function(){
   var C = window.CONFIG, U = window.Util, $ = function(id){return document.getElementById(id);};
@@ -239,8 +237,7 @@
     $("numero").textContent = r.codigo;
     $("bannerRes").innerHTML = r.enLinea
       ? '<div class="banner ok">✅ ¡Listo! Tus datos ya le aparecen al cajero.</div>'
-      : '<div class="banner warn">⚠️ Sin conexión: <b>muéstrale este código QR al cajero</b> para que lo escanee.</div>';
-    U.dibujarQR($("qr"), U.armarQR(r), 6);
+      : '<div class="banner warn">⚠️ Sin conexión: <b>muéstrale esta pantalla al cajero</b> con tus datos.</div>';
     $("resumen").innerHTML = fila("Nombre", r.nombre + " " + r.apellido) + fila(r.tipoDoc, r.documento) +
       fila("Teléfono", "+503 " + U.formatoTel(r.telefono)) + fila("Correo", r.correo) +
       (r.localidad ? fila("Localidad", r.localidad) : "") + fila("Boletos", r.cantidad);
