@@ -52,9 +52,8 @@
 <main class="contenedor oculto" id="vLogin">
   <div class="tarjeta login">
     <h2 style="margin:0 0 6px">Acceso de cajero</h2>
-    <p style="margin:0 0 14px;color:var(--gris2);font-size:14px">Ingresa el PIN de caja para ver los datos de los clientes.</p>
-    <div class="campo"><label for="caja">Nombre de la caja</label><input id="caja" placeholder="Ej. Caja 1 Tuscania"></div>
-    <div class="campo" id="c-pin"><label for="pin">PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="off">
+    <p style="margin:0 0 14px;color:var(--gris2);font-size:14px">Ingresa el PIN de caja.</p>
+    <div class="campo" id="c-pin"><label for="pin">PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="4" style="font-size:32px;text-align:center;letter-spacing:.4em">
       <div class="msg-error" id="pinError">PIN incorrecto</div></div>
     <button class="btn" id="entrar">Entrar</button>
     <p id="sinApi" class="oculto" style="font-size:13px;color:var(--rojo-osc);margin-top:12px">⚠️ Falta configurar la base de datos (API_URL en js/config.js). Por ahora solo funciona escaneando el QR del cliente.</p>
@@ -106,17 +105,17 @@
 
   function vista(v){ $("vLogin").classList.toggle("oculto", v !== "login"); $("vCaja").classList.toggle("oculto", v !== "caja"); if (v === "caja") $("codigo").focus(); }
   if (!C.API_URL) { $("sinApi").classList.remove("oculto"); $("soloQR").classList.remove("oculto"); }
-  $("caja").value = caja;
   vista(pin && C.API_URL ? "caja" : "login");
-  if (!pin || !C.API_URL) setTimeout(function(){ (caja ? $("pin") : $("caja")).focus(); }, 50);
+  if (!pin || !C.API_URL) setTimeout(function(){ $("pin").focus(); }, 50);
 
   $("pin").addEventListener("keydown", function(e){ if (e.key === "Enter") $("entrar").click(); });
+  $("pin").addEventListener("input", function(){ $("c-pin").classList.remove("mal"); if (this.value.replace(/\D/g,"").length === 4) $("entrar").click(); });
   $("entrar").onclick = function(){
-    var p = $("pin").value.trim(); caja = $("caja").value.trim() || "Caja";
+    var p = $("pin").value.trim(); caja = "Caja";
     if (!C.API_URL) { $("sinApi").classList.remove("oculto"); return; }
     var b = this; b.disabled = true; b.textContent = "Verificando…";
     U.api({ accion: "ping", pin: p }).then(function(r){
-      if (r && r.ok) { pin = p; localStorage.setItem("st_pin", p); localStorage.setItem("st_caja", caja); vista("caja"); }
+      if (r && r.ok) { pin = p; localStorage.setItem("st_pin", p); vista("caja"); }
       else { $("c-pin").classList.add("mal"); $("pinError").textContent = "PIN incorrecto"; }
     }).catch(function(){ $("c-pin").classList.add("mal"); $("pinError").textContent = "Sin conexión con la base de datos"; })
       .finally(function(){ b.disabled = false; b.textContent = "Entrar"; });
