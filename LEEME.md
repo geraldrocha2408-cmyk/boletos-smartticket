@@ -1,4 +1,4 @@
-# Registro rápido · Smart Ticket (Final Apertura 2026)
+# Registro rápido · Smart Ticket en tiendas am:pm
 
 ## Cómo funciona
 1. El cliente escanea el **cartel QR** en la fila → abre `index.html` en su celular.
@@ -16,7 +16,7 @@ Si al cliente se le cae el internet, igual ve su QR: el cajero lo escanea (cáma
 ---
 
 ## Paso 1 · Base de datos (Google Sheets) — 5 minutos
-1. Entra a https://sheets.new (con la cuenta de Google que quieras usar) y ponle nombre, p. ej. **Registros Final Smart Ticket**.
+1. Entra a https://sheets.new (con la cuenta de Google que quieras usar) y ponle nombre, p. ej. **Registros Smart Ticket**.
 2. Menú **Extensiones → Apps Script**.
 3. Borra lo que aparece y pega todo el contenido de `google-apps-script/Codigo.gs`.
 4. **Cambia el PIN** en la línea `var PIN_CAJA = "2026";` (usa uno que solo sepan los cajeros).
@@ -38,6 +38,11 @@ Si al cliente se le cae el internet, igual ve su QR: el cajero lo escanea (cáma
 ## Paso 3 · Imprimir y repartir
 - **Cartel para la fila:** `https://TU-USUARIO.github.io/NOMBRE-REPO/cartel.html` → Imprimir (tamaño carta). El QR apunta solo al formulario.
 - **Cajeros:** `https://TU-USUARIO.github.io/NOMBRE-REPO/caja.html` → nombre de la caja + PIN. Ideal: abrir la caja y Smart Ticket lado a lado.
+
+## Usarlo en otro evento
+1. **Empieza en limpio:** en la Hoja de Google, cambia el nombre de la pestaña **Registros** (ej. "Registros Final dic 2026"). El sistema crea una pestaña nueva vacía con el siguiente registro. Así el límite de boletos por DUI arranca de cero.
+2. **Opcional:** en `js/config.js` puedes poner el nombre del evento (`EVENTO`), sus localidades (`LOCALIDADES`, ej. `["General", "VIP"]`) y el máximo por persona (`MAX_BOLETOS`). Si cambias el máximo, cámbialo también en el Apps Script (`MAX_BOLETOS`).
+3. Sube los cambios con GitHub Desktop. El cartel y los enlaces siguen siendo los mismos.
 
 ## Ver/descargar registros
 Todo queda en la hoja **Registros** (código, fecha, datos, estado, caja que atendió, hora). Se puede filtrar o descargar como Excel.

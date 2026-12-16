@@ -8,7 +8,7 @@
 <link rel="icon" href="img/ampm-color.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/estilos.css?v=3">
+<link rel="stylesheet" href="css/estilos.css?v=4">
 </head>
 <body>
 <header class="barra">
@@ -17,7 +17,7 @@
 </header>
 <section class="hero">
   <p class="t1" id="evTitulo"></p>
-  <h1 id="evPartido"></h1>
+  <h1 id="evTitulo"></h1>
   <p id="evFecha"></p>
 </section>
 
@@ -71,12 +71,12 @@
     </div>
 
     <div class="tarjeta">
-      <div class="campo">
+      <div class="campo" id="c-loc">
         <label>Localidad que quieres</label>
         <div class="chips" id="localidades"></div>
       </div>
       <div class="campo" style="margin-bottom:0">
-        <label>Cantidad de boletos <span style="font-weight:600;color:var(--gris2);font-size:13px">(máx. 6 por persona)</span></label>
+        <label>Cantidad de boletos <span style="font-weight:600;color:var(--gris2);font-size:13px">(máx. <span class="maxb">6</span> por persona)</span></label>
         <div class="contador">
           <button type="button" id="menos" aria-label="Menos">−</button>
           <output id="cantidad">1</output>
@@ -88,7 +88,7 @@
     <div class="tarjeta">
       <div style="font-weight:800;font-size:15px;margin-bottom:8px">Condiciones de compra</div>
       <ul class="condiciones">
-        <li><b>Máximo 6 boletos por persona</b> (por DUI), sumando todas sus compras.</li>
+        <li><b>Máximo <span class="maxb">6</span> boletos por persona</b> (por DUI), sumando todas sus compras.</li>
         <li><b>El DUI debe ser tuyo.</b> No se permite comprar con DUI prestados o de otra persona; el cajero puede pedírtelo.</li>
         <li>El boleto digital se envía al correo que escribas.</li>
       </ul>
@@ -120,13 +120,15 @@
 <div class="pie">Punto de venta autorizado · Smart Ticket en tiendas am:pm<br>Tus datos se usan solo para emitir tu boleto.</div>
 
 <script src="js/qrcode.js"></script>
-<script src="js/config.js?v=3"></script>
+<script src="js/config.js?v=4"></script>
 <script>
 (function(){
   var C = window.CONFIG, U = window.Util, $ = function(id){return document.getElementById(id);};
+  $("evTitulo").textContent = C.EVENTO.etiqueta;
   $("evTitulo").textContent = C.EVENTO.titulo;
-  $("evPartido").textContent = C.EVENTO.partido;
-  $("evFecha").textContent = C.EVENTO.fecha + " · " + C.EVENTO.lugar;
+  $("evFecha").textContent = C.EVENTO.subtitulo;
+  [].forEach.call(document.querySelectorAll(".maxb"), function(x){ x.textContent = C.MAX_BOLETOS; });
+  if (!C.LOCALIDADES.length) $("c-loc").style.display = "none";
 
   var tipoDoc = "DUI", localidad = "", cantidad = 1;
 
@@ -217,7 +219,7 @@
     U.api({ accion: "registrar", registro: r }).then(function(res){
       if (res && res.ok) { r.codigo = res.codigo; r.enLinea = true; mostrar(r); return; }
       if (res && res.error === "LIMITE") {
-        alertaLimite(res.mensaje || "Este DUI ya alcanzó el máximo de 6 boletos.");
+        alertaLimite(res.mensaje || "Este DUI ya alcanzó el máximo de " + C.MAX_BOLETOS + " boletos.");
         return;
       }
       throw new Error(res && res.error || "Error");

@@ -51,15 +51,16 @@
     <div class="paso"><b>2</b><div>Recibe tu número de 5 dígitos</div></div>
     <div class="paso"><b>3</b><div>Díselo al cajero, paga y ¡listo!</div></div>
   </div>
-  <div class="aviso">📩 Tu boleto llega a tu correo: escríbelo bien y verifica que tenga espacio.<br>🪪 Máximo 6 boletos por persona · DUI propio, no se aceptan DUI prestados.</div>
+  <div class="aviso">📩 Tu boleto llega a tu correo: escríbelo bien y verifica que tenga espacio.<br>🪪 Máximo <span id="maxb">6</span> boletos por persona · DUI propio, no se aceptan DUI prestados.</div>
   <div class="url" id="url"></div>
 </div></div>
 <script src="js/qrcode.js"></script>
-<script src="js/config.js?v=3"></script>
+<script src="js/config.js?v=4"></script>
 <script>
   var C = window.CONFIG;
-  document.getElementById("t1").textContent = C.EVENTO.titulo;
-  document.getElementById("ev").textContent = C.EVENTO.partido + " · " + C.EVENTO.fecha;
+  document.getElementById("t1").textContent = C.EVENTO.etiqueta;
+  document.getElementById("ev").textContent = C.EVENTO.subtitulo;
+  document.getElementById("maxb").textContent = C.MAX_BOLETOS;
   // El QR apunta al formulario publicado junto a este cartel
   var url = location.href.split("#")[0].split("?")[0].replace(/cartel\.html$/, "");
   document.getElementById("url").textContent = url;

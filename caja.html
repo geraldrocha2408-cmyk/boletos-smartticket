@@ -8,7 +8,7 @@
 <link rel="icon" href="img/ampm-color.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/estilos.css?v=3">
+<link rel="stylesheet" href="css/estilos.css?v=4">
 <style>
   body{background:#EDEDF0}
   .contenedor{max-width:760px}
@@ -80,7 +80,7 @@
       <button class="btn" id="atender">✔ Atendido · siguiente cliente</button>
     </div>
     <div class="banner warn" style="margin:12px 0 0;font-size:15px">💳 <b>Pago con tarjeta:</b> pasa la tarjeta en el <b>POS de Smart Ticket</b> (no en el POS de la tienda).</div>
-    <div style="font-size:13px;margin-top:10px;font-weight:600">🪪 Pide el DUI físico y confirma que el nombre coincide (no se aceptan DUI prestados). Máx. 6 boletos por persona.</div>
+    <div style="font-size:13px;margin-top:10px;font-weight:600">🪪 Pide el DUI físico y confirma que el nombre coincide (no se aceptan DUI prestados). Máx. <span id="maxb">6</span> boletos por persona.</div>
     <div style="font-size:12.5px;color:var(--gris2);margin-top:6px">Clic sobre un dato = copiar. <kbd>Enter</kbd> en el número = marcar atendido.</div>
   </div>
 
@@ -90,7 +90,7 @@
   </div>
 </main>
 
-<script src="js/config.js?v=3"></script>
+<script src="js/config.js?v=4"></script>
 <script>
 (function(){
   var C = window.CONFIG, U = window.Util, $ = function(id){return document.getElementById(id);};
@@ -118,6 +118,7 @@
       .finally(function(){ b.disabled = false; b.textContent = "Entrar"; });
   };
   $("soloQR").onclick = function(){ soloQR = true; vista("caja"); $("estado").textContent = "Modo solo QR: escanea el código del teléfono del cliente."; };
+  $("maxb").textContent = C.MAX_BOLETOS;
   function salir(){ localStorage.removeItem("st_pin"); pin = ""; $("pin").value = ""; vista("login"); };
 
   // ------- búsqueda
@@ -183,7 +184,7 @@
     [].forEach.call($("fDatos").querySelectorAll("[data-i]"), function(el){
       el.onclick = function(){ copiar(filas[el.dataset.i][1], $("fDatos").querySelector('button[data-i="' + el.dataset.i + '"]')); };
     });
-    $("fExtra").innerHTML = '<div><small>Localidad</small><b>' + esc(r.localidad || "No indicó") + '</b></div><div><small>Boletos</small><b>' + esc(r.cantidad || 1) + '</b></div>';
+    $("fExtra").innerHTML = (r.localidad ? '<div><small>Localidad</small><b>' + esc(r.localidad) + '</b></div>' : '') + '<div><small>Boletos</small><b>' + esc(r.cantidad || 1) + '</b></div>';
     $("atender").classList.toggle("oculto", !!delQR && (soloQR || !C.API_URL));
     $("ficha").classList.remove("oculto");
     if (recientes.indexOf(r.codigo) < 0) { recientes.unshift(r.codigo); recientes = recientes.slice(0, 12); pintarRecientes(); }

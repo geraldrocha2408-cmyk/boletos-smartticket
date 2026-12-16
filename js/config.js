@@ -6,15 +6,17 @@ window.CONFIG = {
   // (termina en /exec). Mira LEEME.md, paso 1.
   API_URL: "https://script.google.com/macros/s/AKfycby_J_h5xzUBNB_H-yx4M9KS3XRCimmGzKSm5GjPHx8FDlg2Pg0v0FqG9XMhKKX_Fu0B/exec",
 
+  // Textos generales (sirven para cualquier evento). Si quieres, pon el nombre del evento.
   EVENTO: {
-    titulo: "Gran Final · Apertura 2026",
-    partido: "FAS vs Inter Santa Tecla",
-    fecha: "Sábado 19 de diciembre · 7:30 p.m.",
-    lugar: "Estadio Jorge \"Mágico\" González"
+    etiqueta: "Venta de boletos",
+    titulo: "Compra tu boleto más rápido",
+    subtitulo: "Boletos Smart Ticket en tiendas am:pm"
   },
 
-  // Localidades que el cliente puede elegir (sin precios a propósito)
-  LOCALIDADES: ["Sol General", "Tribuna Alta", "Tribuna Baja"],
+  // Opcional: zonas/localidades del evento, ej. ["General", "VIP"]. Vacío = no se pregunta.
+  LOCALIDADES: [],
+
+  // Máximo de boletos por persona (cámbialo también en el Apps Script si lo modificas)
   MAX_BOLETOS: 6
 };
 
