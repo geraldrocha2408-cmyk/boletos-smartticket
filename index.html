@@ -17,7 +17,7 @@
 </header>
 <section class="hero">
   <p class="t1" id="evTitulo"></p>
-  <h1 id="evTitulo"></h1>
+  <h1 id="evNombre"></h1>
   <p id="evFecha"></p>
 </section>
 
@@ -125,7 +125,7 @@
 (function(){
   var C = window.CONFIG, U = window.Util, $ = function(id){return document.getElementById(id);};
   $("evTitulo").textContent = C.EVENTO.etiqueta;
-  $("evTitulo").textContent = C.EVENTO.titulo;
+  $("evNombre").textContent = C.EVENTO.titulo;
   $("evFecha").textContent = C.EVENTO.subtitulo;
   [].forEach.call(document.querySelectorAll(".maxb"), function(x){ x.textContent = C.MAX_BOLETOS; });
   if (!C.LOCALIDADES.length) $("c-loc").style.display = "none";
