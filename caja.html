@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Caja · Smart Ticket</title>
-<link rel="icon" href="img/smartticket-logo.png">
+<link rel="icon" href="img/ampm-color.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/estilos.css">
 <style>
   body{background:#EDEDF0}
@@ -18,18 +20,18 @@
   .datos td{background:#fafafb;padding:12px 14px;font-size:20px;vertical-align:middle}
   .datos td:first-child{border-radius:10px 0 0 10px;font-size:13px;font-weight:700;color:var(--gris2);text-transform:uppercase;letter-spacing:.05em;width:170px}
   .datos td.val{font-weight:800;word-break:break-all;cursor:pointer}
-  .datos td.val:hover{background:#fff1f0}
+  .datos td.val:hover{background:#FFF3E2}
   .datos td:last-child{border-radius:0 10px 10px 0;width:110px;text-align:right}
   .copiar{border:1.5px solid var(--borde);background:#fff;border-radius:9px;padding:9px 12px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
   .copiar.hecho{background:var(--ok);border-color:var(--ok);color:#fff}
   .extra{display:flex;gap:10px;margin-top:4px}
-  .extra div{flex:1;background:#111;color:#fff;border-radius:12px;padding:12px 14px}
+  .extra div{flex:1;background:var(--negro);color:#fff;border-radius:12px;padding:12px 14px}
   .extra small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.7}
   .extra b{font-size:22px}
   .cab{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
   .cab .cod{font-size:28px;font-weight:900;letter-spacing:.1em}
   .tag{display:inline-block;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:800}
-  .tag.pend{background:#fff1f0;color:var(--rojo-osc)}
+  .tag.pend{background:#FFF3E2;color:var(--rojo-osc)}
   .tag.at{background:#e8f8ef;color:#0b6b37}
   .acciones{display:flex;gap:10px;margin-top:12px}
   .acciones .btn{font-size:16px;padding:15px}
@@ -41,7 +43,7 @@
 </head>
 <body>
 <header class="barra">
-  <img class="st" src="img/smartticket-logo.png" alt="Smart Ticket">
+  <span style="display:flex;align-items:center;gap:14px"><img class="ampm" src="img/ampm-blanco.png" alt="am:pm"><img class="st" src="img/smartticket-logo.png" alt="Smart Ticket"></span>
   <span class="etq">Caja · Registro rápido</span>
   <span><button class="copiar" id="salir" style="padding:6px 10px" title="Cerrar sesión">Salir</button></span>
 </header>
@@ -167,7 +169,7 @@
     $("fAviso").innerHTML = at ? '<div class="banner warn">⚠️ Este número ya fue atendido' + (r.atendidoPor ? " por <b>" + esc(r.atendidoPor) + "</b>" : "") + (r.horaAtencion ? " a las <b>" + esc(r.horaAtencion) + "</b>" : "") + '. Verifica que no sea una compra repetida.</div>' : "";
     if (r.otrosCodigos && r.otrosCodigos.length) {
       var tot = Number(r.totalDocumento || 0);
-      $("fAviso").innerHTML += '<div class="banner ' + (tot > C.MAX_BOLETOS ? 'warn" style="background:#fff1f0;border-color:var(--rojo)' : 'warn') + '">' +
+      $("fAviso").innerHTML += '<div class="banner ' + (tot > C.MAX_BOLETOS ? 'warn" style="background:#fff6f5;border-color:var(--error)' : 'warn') + '">' +
         (tot > C.MAX_BOLETOS ? "⛔ " : "ℹ️ ") + 'Este ' + esc(r.tipoDoc || "DUI") + ' tiene otros registros (#' + r.otrosCodigos.map(esc).join(", #") + '). Total: <b>' + tot + ' boletos</b> de máximo ' + C.MAX_BOLETOS + '.</div>';
     }
     if (Number(r.cantidad) > C.MAX_BOLETOS) $("fAviso").innerHTML += '<div class="banner warn">⛔ Pide más de ' + C.MAX_BOLETOS + ' boletos. No se permite.</div>';

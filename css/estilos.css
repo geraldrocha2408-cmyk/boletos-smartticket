@@ -1,16 +1,17 @@
 :root{
-  --rojo:#ED0500; --rojo-osc:#B80400; --negro:#0B0B0C; --gris:#1C1C1F; --gris2:#6B6B73;
-  --borde:#DADAE0; --fondo:#F3F3F5; --ok:#0E9F4F; --aviso:#FFF4D6; --aviso-borde:#F2B705;
+  /* Manual de marca am:pm — naranja Pantone 180C / navy Pantone 282C */
+  --rojo:#FF8300; --rojo-osc:#E87200; --negro:#04003F; --navy2:#11284A; --azul:#0055BA; --gris2:#5E6478;
+  --borde:#D8DAE5; --fondo:#F4F5F9; --ok:#0E9F4F; --aviso:#FFF3E2; --aviso-borde:#FFA400; --error:#D93025;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
-body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--fondo);color:var(--negro);-webkit-text-size-adjust:100%}
-.barra{background:var(--negro);padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.barra img.st{height:30px;display:block}
-.barra img.ampm{height:22px;display:block;opacity:.95}
+body{font-family:"Montserrat","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--fondo);color:var(--negro);-webkit-text-size-adjust:100%}
+.barra{background:var(--negro);padding:12px 18px;border-bottom:4px solid var(--rojo);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.barra img.st{height:26px;display:block}
+.barra img.ampm{height:34px;display:block}
 .barra .etq{color:#fff;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
-.hero{background:linear-gradient(135deg,var(--negro) 0%,#2a0000 55%,var(--rojo) 130%);color:#fff;padding:18px 18px 22px}
-.hero .t1{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#ff6b66;margin:0 0 4px}
+.hero{background:linear-gradient(135deg,var(--negro) 0%,var(--navy2) 60%,#003DA6 120%);color:#fff;padding:18px 18px 22px}
+.hero .t1{font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--rojo);margin:0 0 4px}
 .hero h1{font-size:24px;line-height:1.15;margin:0 0 6px;font-weight:800}
 .hero p{margin:0;font-size:14px;opacity:.9}
 .contenedor{max-width:520px;margin:0 auto;padding:16px}
@@ -21,10 +22,10 @@ body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;back
 .fila{display:flex;gap:10px}
 .fila>*{flex:1;min-width:0}
 input,select{width:100%;font:inherit;font-size:17px;padding:13px 14px;border:1.5px solid var(--borde);border-radius:11px;background:#fff;color:var(--negro);outline:none;transition:border-color .15s,box-shadow .15s}
-input:focus,select:focus{border-color:var(--negro);box-shadow:0 0 0 3px rgba(237,5,0,.15)}
-input.error{border-color:var(--rojo);background:#fff7f7}
+input:focus,select:focus{border-color:var(--negro);box-shadow:0 0 0 3px rgba(255,131,0,.25)}
+input.error{border-color:var(--error);background:#fff6f5}
 input.bien{border-color:var(--ok)}
-.msg-error{color:var(--rojo);font-size:13px;font-weight:600;margin-top:5px;display:none}
+.msg-error{color:var(--error);font-size:13px;font-weight:600;margin-top:5px;display:none}
 .campo.mal .msg-error{display:block}
 .prefijo{display:flex;align-items:stretch}
 .prefijo span{display:flex;align-items:center;padding:0 12px;border:1.5px solid var(--borde);border-right:0;border-radius:11px 0 0 11px;background:#f7f7f9;font-weight:700;font-size:16px;white-space:nowrap}
@@ -34,7 +35,7 @@ input.bien{border-color:var(--ok)}
 .seg button.activo{background:#fff;color:var(--negro);box-shadow:0 1px 4px rgba(0,0,0,.12)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{flex:1 1 30%;border:1.5px solid var(--borde);background:#fff;border-radius:11px;padding:12px 8px;font:inherit;font-weight:700;font-size:14.5px;cursor:pointer;color:var(--negro)}
-.chips button.activo{border-color:var(--rojo);background:#fff1f0;color:var(--rojo-osc)}
+.chips button.activo{border-color:var(--rojo);background:#FFF3E2;color:var(--negro)}
 .contador{display:flex;align-items:center;gap:12px}
 .contador button{width:48px;height:48px;border-radius:50%;border:1.5px solid var(--borde);background:#fff;font-size:24px;font-weight:700;cursor:pointer}
 .contador output{font-size:24px;font-weight:800;min-width:30px;text-align:center}
@@ -69,3 +70,4 @@ input.bien{border-color:var(--ok)}
 @keyframes g{to{transform:rotate(360deg)}}
 .condiciones{margin:0 0 14px;padding-left:20px;font-size:14px;line-height:1.45}
 .condiciones li{margin-bottom:5px}
+.st-socio{display:flex;align-items:center;gap:8px;color:#fff;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.9}
