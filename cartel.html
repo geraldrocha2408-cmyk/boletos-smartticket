@@ -16,13 +16,13 @@
   .hoja:after{content:"";position:absolute;left:-2in;bottom:-2.5in;width:6in;height:6in;border-radius:50%;background:radial-gradient(circle,#0055BA 0%,rgba(0,85,186,0) 70%);opacity:.6}
   .z{position:relative;z-index:1;width:100%;display:flex;flex-direction:column;align-items:center;text-align:center}
   .logos{display:flex;justify-content:space-between;align-items:center;width:100%}
-  .logos .st{height:.42in}
-  .logos .ampm{height:.8in}
-  .t1{margin:.38in 0 .05in;color:#FF8300;font-weight:800;letter-spacing:.18em;text-transform:uppercase;font-size:17pt}
+  .logos .st{height:.26in}
+  .logos .ampm{height:1.25in}
+  .t1{margin:.22in 0 .04in;color:#FF8300;font-weight:800;letter-spacing:.18em;text-transform:uppercase;font-size:17pt}
   h1{margin:0;font-size:44pt;line-height:1.02;font-weight:900}
   .ev{margin:.08in 0 0;font-size:15pt;opacity:.9}
-  .qrbox{margin:.3in 0 .18in;background:#fff;padding:.18in;border-radius:.22in;box-shadow:0 0 0 .08in #FF8300}
-  .qrbox #qr{width:3.3in;height:3.3in}
+  .qrbox{margin:.22in 0 .14in;background:#fff;padding:.18in;border-radius:.22in;box-shadow:0 0 0 .08in #FF8300}
+  .qrbox #qr{width:3.0in;height:3.0in}
   .qrbox svg{width:100%;height:100%;display:block}
   .escanea{font-size:26pt;font-weight:900;margin:.04in 0 .2in}
   .pasos{display:flex;gap:.2in;width:100%}
@@ -40,7 +40,7 @@
 <div class="barra">Cartel para imprimir (tamaño carta) <button onclick="window.print()">🖨 Imprimir</button></div>
 <div style="height:40px"></div>
 <div class="hoja"><div class="z">
-  <div class="logos"><img class="ampm" src="img/ampm-blanco.png" alt="am:pm"><span style="display:flex;align-items:center;gap:.12in;font-size:10pt;font-weight:700;letter-spacing:.08em;text-transform:uppercase">Boletos con <img class="st" src="img/smartticket-logo.png" alt="Smart Ticket"></span></div>
+  <div class="logos"><img class="ampm" src="img/ampm-blanco.png" alt="am:pm"><span style="display:flex;align-items:center;gap:.08in;flex-direction:column;align-items:flex-end;font-size:8pt;font-weight:700;letter-spacing:.08em;text-transform:uppercase">Boletos con <img class="st" src="img/smartticket-logo.png" alt="Smart Ticket"></span></div>
   <div class="t1" id="t1"></div>
   <h1>¡Compra más rápido<br>tu boleto!</h1>
   <p class="ev" id="ev"></p>
